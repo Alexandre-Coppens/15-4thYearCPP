@@ -99,7 +99,4 @@ local function add(name, dir, useGlfw, useGlm, useAssimp)
   withGl(dir, useGlfw, useGlm, useAssimp)
 end
 
-add("tp2_exercice1", "tp2/exercice1", true, true, false)
-add("tp2_exercice2", "tp2/exercice2", true, true, false)
-add("tp2_exercice3", "tp2/exercice3", true, true, false)
 add("tp3_squelette", "tp3/squelette", true, true, true)

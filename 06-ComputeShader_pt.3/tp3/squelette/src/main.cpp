@@ -17,20 +17,37 @@ struct AABB
 //Inits
 bool cullingInitialization = true;
 bool clusteringInitialization = true;
+bool affectationInitialization = true;
 
 //Buffers
 GLuint lightBuffer;
 GLuint validationBuffer;
 GLuint planeBuffer;
 GLuint clusterBuffer;
+GLuint lightAffectionBuffer;
 
-//Culling
-GLuint lightCulling;
+//Shaders
+GLuint CullingShader;
+GLuint ClusteringShader;
+GLuint AffectationShader;
 
 //Clustering
 glm::vec3 clusterNumber;
-glm::vec3 clusterSize;
-std::vector<AABB> lightClusters;
+std::vector<AABB> frustrumClusters;
+
+//Light Affectation
+GLuint maxLightPerCluster;
+std::vector<GLuint> clusterLights;
+
+GLuint DebugFunc()
+{
+  int r = 0;
+  for (int i = 0; i < clusterLights.size(); i += 8)
+  {
+    if (clusterLights[i] != 0) r++;
+  }
+  return r;
+}
 
 void CullLights()
 {
@@ -49,43 +66,66 @@ void CullLights()
   updateSSBO(lightBuffer, static_cast<GLsizeiptr>(lightCount * sizeof(PointLight)), lights().data());
   updateSSBO(planeBuffer, static_cast<GLsizeiptr>(planeNormals.size() * sizeof(glm::vec4)), planeNormals.data());
   glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
-  glUseProgram(lightCulling);
-  glUniform1ui(glGetUniformLocation(lightCulling, "n"), static_cast<GLuint>(lightCount));
+  glUseProgram(CullingShader);
+  glUniform1ui(glGetUniformLocation(CullingShader, "n"), static_cast<GLuint>(lightCount));
   glDispatchCompute(ceilDiv(static_cast<GLuint>(lightCount), 256), 1, 1);
   glMemoryBarrier(GL_BUFFER_UPDATE_BARRIER_BIT);
   
   readSSBO(validationBuffer, static_cast<GLsizeiptr>(lightValidation.size() * sizeof(GLuint)), lightValidation.data());
-  
-  std::cout << lightValidation[0] << std::endl;
+  //std::cout << lightValidation[0] << std::endl;
 }
 
-void ClusterLights()
+void ClusterFrustrum()
 {
   if (clusteringInitialization)
   {
-    clusterSize.x = 64.f;
-    clusterSize.y = 64.f;
-    clusterNumber.z = 64;
+    clusterNumber.x = 16;
+    clusterNumber.y = 9;
+    clusterNumber.z = 24;
     
-    clusterNumber.x = static_cast<float>(windowWidth()) / clusterSize.x;
-    clusterNumber.y = static_cast<float>(windowHeight()) / clusterSize.y;
-    clusterSize.z = (getFarFrustrumDistance() - getNearFrustrumDistance()) / clusterNumber.z;
-    
-    lightClusters.resize(clusterNumber.x * clusterNumber.y * clusterNumber.z * 3 * 2);
-    clusterBuffer = makeSSBO(3, static_cast<GLsizeiptr>(lightClusters.size() * sizeof(glm::vec3)), lightClusters.data());
+    frustrumClusters.resize(clusterNumber.x * clusterNumber.y * clusterNumber.z);
+    clusterBuffer = makeSSBO(3, static_cast<GLsizeiptr>(frustrumClusters.size() * sizeof(glm::vec3)), frustrumClusters.data());
+    clusteringInitialization = false;
   }
-  
   clearSSBO(clusterBuffer, 0);
-  updateSSBO(clusterBuffer, static_cast<GLsizeiptr>(lightClusters.size() * sizeof(glm::vec3)), lightClusters.data());
   glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
-  glUseProgram(lightCulling);
-  glUniform1ui(glGetUniformLocation(lightCulling, "n"), static_cast<GLuint>(lightCount));
-  glDispatchCompute(ceilDiv(static_cast<GLuint>(lightCount), 256), 1, 1);
+  glUseProgram(ClusteringShader);
+  glUniform1f(glGetUniformLocation(ClusteringShader, "zNear"), getNearFrustrumDistance());
+  glUniform1f(glGetUniformLocation(ClusteringShader, "zFar"), getFarFrustrumDistance());
+  glm::mat4 invProj = getInverseProjectionMatrix();
+  glUniformMatrix4fv(glGetUniformLocation(ClusteringShader, "inverseProj"), 1, false, &invProj[0][0]);
+  glUniform2i(glGetUniformLocation(ClusteringShader, "screenSize"), windowWidth(), windowHeight());
+  glUniform3i(glGetUniformLocation(ClusteringShader, "gridSize"), clusterNumber.x, clusterNumber.y, clusterNumber.z);
+  
+  glDispatchCompute(clusterNumber.x, clusterNumber.y, clusterNumber.z);
   glMemoryBarrier(GL_BUFFER_UPDATE_BARRIER_BIT);
   
-  readSSBO(validationBuffer, static_cast<GLsizeiptr>(lightValidation.size() * sizeof(GLuint)), lightValidation.data());
+  readSSBO(clusterBuffer, static_cast<GLsizeiptr>(frustrumClusters.size() * sizeof(GLuint)), frustrumClusters.data());
+  //std::cout << frustrumClusters[0].max.x << std::endl;
+}
+
+void LightAffectation()
+{
+  if (affectationInitialization)
+  {
+    maxLightPerCluster = 16;
+    clusterLights.resize(clusterNumber.x * clusterNumber.y * clusterNumber.z * maxLightPerCluster);
+    lightAffectionBuffer = makeSSBO(4, static_cast<GLsizeiptr>(clusterLights.size() * sizeof(GLuint)), clusterLights.data());
+    affectationInitialization = false;
+  }
+  clearSSBO(lightAffectionBuffer, 0);
+  glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+  glUseProgram(AffectationShader);
+  glUniform1f(glGetUniformLocation(AffectationShader, "maxPerCluster"), maxLightPerCluster);
+  glUniform1ui(glGetUniformLocation(AffectationShader, "n"), lights().size() + 1);
+  glUniform3i(glGetUniformLocation(AffectationShader, "gridSize"), clusterNumber.x, clusterNumber.y, clusterNumber.z);
+
+  glDispatchCompute(clusterNumber.x, clusterNumber.y, clusterNumber.z);
+  glMemoryBarrier(GL_BUFFER_UPDATE_BARRIER_BIT);
   
-  std::cout << lightValidation[0] << std::endl;
+  readSSBO(lightAffectionBuffer, static_cast<GLsizeiptr>(clusterLights.size() * sizeof(GLuint)), clusterLights.data());
+  
+  std::cout << DebugFunc() << std::endl;
 }
 
 int main(int argc, char** argv) {
@@ -106,11 +146,15 @@ int main(int argc, char** argv) {
     return 1;
   }
   
-  lightCulling = loadComputeProgram("LightCulling.comp");
+  CullingShader = loadComputeProgram("LightCulling.comp");
+  ClusteringShader = loadComputeProgram("SpaceClustering.comp");
+  AffectationShader = loadComputeProgram("LightAffectation.comp");
   
   while (!windowShouldClose()) {
     updateLights(static_cast<float>(glfwGetTime()));
     CullLights();
+    ClusterFrustrum();
+    LightAffectation();
     renderGBuffer();
     displayPreview();
     pollAndSwap();

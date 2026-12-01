@@ -1,20 +1,53 @@
 ﻿#version 430 core
-layout(local_size_x = 256) in;
+//Based on https://github.com/DaveH355/clustered-shading
+layout(local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
 struct AABB {vec4 min; vec4 max;};
 layout(std430, binding = 3) writeonly buffer Clusters { AABB cluster[]; };
 
-uniform uint n;
+uniform float zNear;
+uniform float zFar;
 
-bool IsLightInView(uint _id, uint _normal)
+uniform mat4 inverseProj;
+uniform ivec2 screenSize;
+uniform ivec3 gridSize;
+
+vec3 screenToView(vec2 screenSpace)
 {
-    vec3 lightPos = vec3(lights[_id].positionRadius[0], lights[_id].positionRadius[1], lights[_id].positionRadius[2]);
-    return (dot(planes[_normal].xyz, lightPos) + planes[_normal].w >= -lights[_id].positionRadius[3]);
+    vec4 normalizedScreenSpace = vec4(screenSpace / screenSize * 2.0 - 1.0, 1.0, 1.0);
+    
+    vec4 viewCoord = inverseProj * normalizedScreenSpace;
+    viewCoord /= viewCoord.w;
+    return viewCoord.xyz;
+}
+
+vec3 lineIntersectionWithZPlane(vec3 pointToCheck, float zDistance)
+{
+    //Since StartPoint = 0, 0, 0 I decided to not put it in
+    vec3 normal = vec3(0.0, 0.0, -1.0);
+    float t = (zDistance - dot(normal, vec3(0, 0, 0)) / dot(normal, pointToCheck));
+    return t * pointToCheck;
 }
 
 void main() {
-    uint id = gl_GlobalInvocationID.x;
-    if(id >= n) return;
-
+    uint id = gl_WorkGroupID.x + (gl_WorkGroupID.y  * gridSize.x) + (gl_WorkGroupID.z * gridSize.x * gridSize.y);
+    vec2 tileSize = vec2(screenSize) / gridSize.xy;
+    
+    vec2 minTileScreenSpace = gl_WorkGroupID.xy * tileSize.xy;
+    vec2 maxTileScreenSpace = (gl_WorkGroupID.xy + 1) * tileSize.xy;
+    
+    vec3 minTile = screenToView(minTileScreenSpace);
+    vec3 maxTile = screenToView(maxTileScreenSpace);
+    
+    float nearPlane = zNear * pow(zFar / zNear, gl_WorkGroupID.z / float(gridSize.z));
+    float farPlane = zNear * pow(zFar / zNear, (gl_WorkGroupID.z + 1) / float(gridSize.z));
+    
+    vec3 minPointNear = lineIntersectionWithZPlane(minTile, nearPlane);
+    vec3 minPointFar = lineIntersectionWithZPlane(minTile, farPlane);
+    vec3 maxPointNear = lineIntersectionWithZPlane(maxTile, nearPlane);
+    vec3 maxPointFar = lineIntersectionWithZPlane(maxTile, farPlane);
+     
     AABB current;
+    current.min = vec4(min(minPointNear, minPointFar), 0.0);
+    current.max = vec4(max(maxPointNear, maxPointFar), 0.0);
     cluster[id] = current;
 }

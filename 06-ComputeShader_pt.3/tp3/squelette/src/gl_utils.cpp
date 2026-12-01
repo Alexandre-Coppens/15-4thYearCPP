@@ -738,6 +738,7 @@ glm::vec3 DividedClusterNumber(glm::vec2 clusterSize, int clusterZNumber)
   ret.x = floor(windowWidth() / clusterSize.x);
   ret.y = floor(windowHeight() / clusterSize.y);
   ret.z = std::max(1, clusterZNumber);
+  return ret;
 }
 
 float getNearFrustrumDistance()
@@ -748,4 +749,9 @@ float getNearFrustrumDistance()
 float getFarFrustrumDistance()
 {
   return kFar;
+}
+
+glm::mat4 getInverseProjectionMatrix()
+{
+  return glm::inverse(gProj);
 }

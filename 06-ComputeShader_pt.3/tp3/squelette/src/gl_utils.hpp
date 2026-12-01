@@ -20,6 +20,7 @@ inline void initGLLoader() {}
 
 float getNearFrustrumDistance();
 float getFarFrustrumDistance();
+glm::mat4 getInverseProjectionMatrix();
 
 glm::vec3 getCameraPosition();
 glm::vec3 getCameraForward();
