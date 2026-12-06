@@ -72,7 +72,7 @@ void CullLights()
   glMemoryBarrier(GL_BUFFER_UPDATE_BARRIER_BIT);
   
   readSSBO(validationBuffer, static_cast<GLsizeiptr>(lightValidation.size() * sizeof(GLuint)), lightValidation.data());
-  //std::cout << lightValidation[0] << std::endl;
+  std::cout << lightValidation[0] << std::endl;
 }
 
 void ClusterFrustrum()
@@ -125,7 +125,7 @@ void LightAffectation()
   
   readSSBO(lightAffectionBuffer, static_cast<GLsizeiptr>(clusterLights.size() * sizeof(GLuint)), clusterLights.data());
   
-  std::cout << DebugFunc() << std::endl;
+  //std::cout << DebugFunc() << std::endl;
 }
 
 int main(int argc, char** argv) {

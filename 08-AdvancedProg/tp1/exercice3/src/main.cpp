@@ -8,7 +8,7 @@
 #include <algorithm>
 
 // 0 = accumulation temporelle (approche A), 1 = vecteur vitesse (approche B)
-static int gMode = 0;
+static int gMode = 1;
 static float gAlpha = 0.25f;
 static float gIntensity = 1.0f;
 
@@ -49,7 +49,14 @@ int main()
     GLuint fbo = createFBOColorDepth(color, depth, true);
 
     // Historique pour l'approche A (une frame precedente)
-    GLuint history = createColorTexture(W, H, GL_RGBA8);
+    GLuint history1 = createColorTexture(W, H, GL_RGBA8);
+    GLuint history2 = createColorTexture(W, H, GL_RGBA8);
+    GLuint history3 = createColorTexture(W, H, GL_RGBA8);
+    GLuint history4 = createColorTexture(W, H, GL_RGBA8);
+    GLuint history5 = createColorTexture(W, H, GL_RGBA8);
+    GLuint history6 = createColorTexture(W, H, GL_RGBA8);
+    GLuint history7 = createColorTexture(W, H, GL_RGBA8);
+    GLuint history8 = createColorTexture(W, H, GL_RGBA8);
     bool hasHistory = false;
 
     glm::mat4 prevViewProj(1.f);
@@ -86,13 +93,34 @@ int main()
             glBindTexture(GL_TEXTURE_2D, color);
             glUniform1i(glGetUniformLocation(temporalProg, "uCurrent"), 0);
             glActiveTexture(GL_TEXTURE1);
-            glBindTexture(GL_TEXTURE_2D, history);
-            glUniform1i(glGetUniformLocation(temporalProg, "uHistory"), 1);
+            glBindTexture(GL_TEXTURE_2D, history1);
+            glActiveTexture(GL_TEXTURE2);
+            glBindTexture(GL_TEXTURE_2D, history2);
+            glActiveTexture(GL_TEXTURE3);
+            glBindTexture(GL_TEXTURE_2D, history3);
+            glActiveTexture(GL_TEXTURE4);
+            glBindTexture(GL_TEXTURE_2D, history4);
+            glActiveTexture(GL_TEXTURE5);
+            glBindTexture(GL_TEXTURE_2D, history5);
+            glActiveTexture(GL_TEXTURE6);
+            glBindTexture(GL_TEXTURE_2D, history6);
+            glActiveTexture(GL_TEXTURE7);
+            glBindTexture(GL_TEXTURE_2D, history7);
+            glActiveTexture(GL_TEXTURE8);
+            glBindTexture(GL_TEXTURE_2D, history8);
+            glUniform1i(glGetUniformLocation(temporalProg, "uHistory1"), 1);
+            glUniform1i(glGetUniformLocation(temporalProg, "uHistory2"), 2);
+            glUniform1i(glGetUniformLocation(temporalProg, "uHistory3"), 3);
+            glUniform1i(glGetUniformLocation(temporalProg, "uHistory4"), 4);
+            glUniform1i(glGetUniformLocation(temporalProg, "uHistory5"), 5);
+            glUniform1i(glGetUniformLocation(temporalProg, "uHistory6"), 6);
+            glUniform1i(glGetUniformLocation(temporalProg, "uHistory7"), 7);
+            glUniform1i(glGetUniformLocation(temporalProg, "uHistory8"), 8);
             glUniform1f(glGetUniformLocation(temporalProg, "uAlpha"), gAlpha);
             glUniform1i(glGetUniformLocation(temporalProg, "uHasHistory"), hasHistory ? 1 : 0);
             glDrawArrays(GL_TRIANGLES, 0, 3);
 
-            // TODO : copier color -> history pour la frame suivante
+            // DONE : copier color -> history pour la frame suivante
             //        (glCopyImageSubData, ou blit via un FBO)
             // Exemple attendu :
             //   glCopyImageSubData(color, GL_TEXTURE_2D, 0, 0, 0, 0,
@@ -100,8 +128,22 @@ int main()
             //   hasHistory = true;
             if (testing == 0)
             {
+                glCopyImageSubData(history7, GL_TEXTURE_2D, 0, 0, 0, 0,
+                               history8, GL_TEXTURE_2D, 0, 0, 0, 0, W, H, 1);
+                glCopyImageSubData(history6, GL_TEXTURE_2D, 0, 0, 0, 0,
+                               history7, GL_TEXTURE_2D, 0, 0, 0, 0, W, H, 1);
+                glCopyImageSubData(history5, GL_TEXTURE_2D, 0, 0, 0, 0,
+                               history6, GL_TEXTURE_2D, 0, 0, 0, 0, W, H, 1);
+                glCopyImageSubData(history4, GL_TEXTURE_2D, 0, 0, 0, 0,
+                               history5, GL_TEXTURE_2D, 0, 0, 0, 0, W, H, 1);
+                glCopyImageSubData(history3, GL_TEXTURE_2D, 0, 0, 0, 0,
+                               history4, GL_TEXTURE_2D, 0, 0, 0, 0, W, H, 1);
+                glCopyImageSubData(history2, GL_TEXTURE_2D, 0, 0, 0, 0,
+                               history3, GL_TEXTURE_2D, 0, 0, 0, 0, W, H, 1);
+                glCopyImageSubData(history1, GL_TEXTURE_2D, 0, 0, 0, 0,
+                               history2, GL_TEXTURE_2D, 0, 0, 0, 0, W, H, 1);
                 glCopyImageSubData(color, GL_TEXTURE_2D, 0, 0, 0, 0,
-                               history, GL_TEXTURE_2D, 0, 0, 0, 0, W, H, 1);
+                               history1, GL_TEXTURE_2D, 0, 0, 0, 0, W, H, 1);
                 hasHistory = true;
                 testing = 5;
             }

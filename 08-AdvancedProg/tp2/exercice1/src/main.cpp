@@ -26,13 +26,14 @@ int main() {
   GLuint emptyVao = makeEmptyVAO();
 
   GLuint albedo = 0, normal = 0, depth = 0, fbo = 0;
-  // TODO : createColorTexture albedo RGBA8, normal RGBA16F, depth texture
-  // TODO : createFBOMRT (glDrawBuffers deja appele dans le helper)
-  (void)albedo;
-  (void)normal;
-  (void)depth;
-  (void)fbo;
-  (void)gbufferProg;
+  // DONE : createColorTexture albedo RGBA8, normal RGBA16F, depth texture
+  // DONE : createFBOMRT (glDrawBuffers deja appele dans le helper)
+  
+  albedo = createColorTexture(W, H, GL_RGBA8);
+  normal = createColorTexture(W, H, GL_RGBA16F);
+  depth = createDepthTexture(W, H);
+  GLuint colorArr[3] = {albedo, normal};
+  fbo = createFBOMRT(&colorArr[0], 2, depth);
 
   while (!glfwWindowShouldClose(window)) {
     float time = static_cast<float>(glfwGetTime());

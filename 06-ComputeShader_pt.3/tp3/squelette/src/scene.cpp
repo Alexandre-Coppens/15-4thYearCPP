@@ -31,6 +31,7 @@ void updateLights(float timeSeconds) {
       L.colorIntensity[3] = 1.f;
     }
   }
+  return;
   for (size_t i = 0; i < gLights.size(); ++i) {
     PointLight& L = gLights[i];
     const float phase = static_cast<float>(i) * 0.17f;

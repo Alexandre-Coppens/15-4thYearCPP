@@ -25,7 +25,8 @@ void main() {
     validation += IsLightInView(id, 4);
     validation += IsLightInView(id, 5);
     uint add = (validation == 6) ? 1: 0;
+    if(add == 0) return;
     
-    uint prev = atomicAdd(validList[0], add);
+    uint prev = atomicAdd(validList[0], 1);
     validList[prev + 1] = id;
 }

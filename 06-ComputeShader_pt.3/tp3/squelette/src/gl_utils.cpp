@@ -15,10 +15,13 @@
 #include <cstdint>
 #include <cstdio>
 #include <fstream>
+#include <iostream>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
+
+#include "scene.hpp"
 
 namespace {
 GLFWwindow* gWindow = 0;
@@ -456,6 +459,9 @@ void updateCamera() {
   const glm::vec3 forward(std::sin(gYaw), 0.f, -std::cos(gYaw));
   const glm::vec3 right(std::cos(gYaw), 0.f, std::sin(gYaw));
   glm::vec3 move(0.f);
+  if (glfwGetKey(gWindow, GLFW_KEY_0) == GLFW_PRESS) {
+    std::cout << std::to_string(gEye.x) + " | " + std::to_string(gEye.y) + " | " + std::to_string(gEye.z) << std::endl;
+  }
   if (glfwGetKey(gWindow, GLFW_KEY_W) == GLFW_PRESS) {
     move += forward;
   }
@@ -632,6 +638,8 @@ void displayPreview() {
   glUniform1i(glGetUniformLocation(gPreviewProg, "posTex"), 0);
   glUniform1i(glGetUniformLocation(gPreviewProg, "nrmTex"), 1);
   glUniform1i(glGetUniformLocation(gPreviewProg, "albTex"), 2);
+  glUniform3f(glGetUniformLocation(gPreviewProg, "viewPos"), gEye.x, gEye.y, gEye.z);
+  glUniform1ui(glGetUniformLocation(gPreviewProg, "numberOfLights"), lights().size());
   glBindVertexArray(gQuad);
   glDrawArrays(GL_TRIANGLES, 0, 6);
   glActiveTexture(GL_TEXTURE0);
@@ -666,18 +674,12 @@ float positiveDepthFromWindowZ(float windowZ) {
 }
 glm::vec3 getCameraForward()
 {
-  float x = cos(gPitch) * sin(gYaw);
-  float y = sin(gPitch);
-  float z = cos(gPitch) * cos(gYaw);
-  return {x, y, z};
+  return {std::sin(gYaw), 0.f, -std::cos(gYaw)};
 }
   
 glm::vec3 getCameraRight()
 {
-  float x = cos(gYaw);
-  float y = 0;
-  float z = -sin(gYaw);
-  return {x, y, z};
+  return {std::cos(gYaw), 0.f, std::sin(gYaw)};
 }
   
 glm::vec4 PlaneNormal(glm::vec3 p0, glm::vec3 p1, glm::vec3 p2)
@@ -693,15 +695,15 @@ std::vector<glm::vec4> GetCameraPlanes()
   glm::vec3 camPos = gEye;
   glm::vec3 forward = getCameraForward();
   glm::vec3 right = getCameraRight();
-  glm::vec3 up = cross(forward, right);
+  glm::vec3 up = cross(right, forward) ;
   
   glm::vec3 nc = camPos + forward * kNear;
   glm::vec3 fc = camPos + forward * kFar;
   float aspect = float(gWidth) / float(gHeight);
-  float nearW = 2 * tan(glm::radians(70.f / 2)) * kNear;
-  float farW  = 2 * tan(glm::radians(70.f / 2)) * kFar;
-  float nearH = nearW * aspect;
-  float farH  = farW * aspect;
+  float nearH = 2 * tan(glm::radians(70.f / 2)) * kNear; //Here the FOV is vertical why??
+  float farH  = 2 * tan(glm::radians(70.f / 2)) * kFar;
+  float nearW = nearH * aspect;
+  float farW  = farH * aspect;
   
   glm::vec3 ntr = nc + up * (nearH / 2) + right * (nearW / 2);
   glm::vec3 nbr = nc - up * (nearH / 2) + right * (nearW / 2);
@@ -712,12 +714,12 @@ std::vector<glm::vec4> GetCameraPlanes()
   glm::vec3 ftl = fc + up * (farH / 2)  - right * (farW / 2);
   glm::vec3 fbl = fc - up * (farH / 2)  - right * (farW / 2);
   
-  planes.push_back({PlaneNormal(nbl,ntr, ntl)});
-  planes.push_back({PlaneNormal(ntr,ftl, ntl)});
-  planes.push_back({PlaneNormal(nbr,ftr, ntr)});
-  planes.push_back({PlaneNormal(nbr,nbl, fbr)});
-  planes.push_back({PlaneNormal(ftl,fbl, ntl)});
-  planes.push_back({PlaneNormal(fbr,ftl, ftr)});
+  planes.push_back({PlaneNormal(ntl, ntr, nbl)});
+  planes.push_back({PlaneNormal(ntl, ftl, ntr)});
+  planes.push_back({PlaneNormal(ntr, ftr, nbr)});
+  planes.push_back({PlaneNormal(fbr, nbl, nbr)});
+  planes.push_back({PlaneNormal(ntl, fbl, ftl)});
+  planes.push_back({PlaneNormal(ftr, ftl, fbr)});
   
   return planes;
 }

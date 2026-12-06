@@ -22,6 +22,21 @@ void main() {
     fragColor = vec4(color, 1.0);
     return;
   }
+  
   // TODO : viewPos, world, prevClip -> prevUv, velocity, moyenne N echantillons
+  vec3 viewpos = reconstructViewPos(vUv, depth);
+  vec4 world = uInvView * vec4(viewpos, 1.0);
+  vec4 prevClip = uPrevViewProj * world;
+  vec2 prevUv = (prevClip.xy / prevClip.w) * 0.5 + 0.5;
+  vec2 velocity = (vUv - prevUv) * uIntensity;
+  
+  vec2 subVelocity = velocity / uSamples;
+  color = texture(uColor, vUv - velocity).rgb;
+  for(int i = 1; i <= uSamples; i++)
+  {
+    vec3 subColor = texture(uColor, vUv - velocity + subVelocity * i).rgb;
+    color = mix(color, subColor, 0.2);
+  }
+  
   fragColor = vec4(color, 1.0);
 }

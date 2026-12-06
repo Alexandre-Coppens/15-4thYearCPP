@@ -44,6 +44,8 @@ local function cppProject(name, dir)
     objdir("%{wks.location}/obj/" .. name)
     files { dir .. "/src/**.cpp", dir .. "/src/**.hpp" }
     includedirs { dir .. "/src" }
+    files { dir .. "/src/**.frag", dir .. "/src/**.vert", dir .. "/src/**.comp", dir .. "/src/**.glsl"}
+    includedirs { dir .. "/shaders" }
     debugdir(dir)
 end
 

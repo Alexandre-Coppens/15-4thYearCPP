@@ -58,7 +58,7 @@
     <ClCompile>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
-      <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;_CRT_SECURE_NO_WARNINGS;SHADER_DIR="F:/-1- Work Station-/Github/15-4thYearCPP/08-AdvancedProg/tp1/exercice4/shaders";%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;_CRT_SECURE_NO_WARNINGS;SHADER_DIR="H:/-1- Work Station-/Github/15-4thYearCPP/08-AdvancedProg/tp1/exercice4/shaders";%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>..\tp1\exercice4\src;..\..\00-Dependencies\glew\include;..\..\00-Dependencies\zlib;..\..\00-Dependencies\lzma\include;..\..\00-Dependencies\jpegturbo\include;..\..\00-Dependencies\glfw\include;..\..\00-Dependencies\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <Optimization>Disabled</Optimization>
@@ -77,17 +77,17 @@
     <ProjectReference>
     </ProjectReference>
     <PostBuildEvent>
-      <Command>copy /B /Y "F:\-1- Work Station-\Github\15-4thYearCPP\00-Dependencies\glew\bin\Release\x64\glew32.dll" "bin\Debug"
-copy /B /Y "F:\-1- Work Station-\Github\15-4thYearCPP\00-Dependencies\assimp\bin\assimp-vc143-mtd.dll" "bin\Debug"
-copy /B /Y "F:\-1- Work Station-\Github\15-4thYearCPP\00-Dependencies\lzma\lib\lzma.dll" "bin\Debug"
-copy /B /Y "F:\-1- Work Station-\Github\15-4thYearCPP\00-Dependencies\glfw\lib-vc2022\glfw3.dll" "bin\Debug"</Command>
+      <Command>copy /B /Y "H:\-1- Work Station-\Github\15-4thYearCPP\00-Dependencies\glew\bin\Release\x64\glew32.dll" "bin\Debug"
+copy /B /Y "H:\-1- Work Station-\Github\15-4thYearCPP\00-Dependencies\assimp\bin\assimp-vc143-mtd.dll" "bin\Debug"
+copy /B /Y "H:\-1- Work Station-\Github\15-4thYearCPP\00-Dependencies\lzma\lib\lzma.dll" "bin\Debug"
+copy /B /Y "H:\-1- Work Station-\Github\15-4thYearCPP\00-Dependencies\glfw\lib-vc2022\glfw3.dll" "bin\Debug"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
-      <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;_CRT_SECURE_NO_WARNINGS;SHADER_DIR="F:/-1- Work Station-/Github/15-4thYearCPP/08-AdvancedProg/tp1/exercice4/shaders";%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;_CRT_SECURE_NO_WARNINGS;SHADER_DIR="H:/-1- Work Station-/Github/15-4thYearCPP/08-AdvancedProg/tp1/exercice4/shaders";%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>..\tp1\exercice4\src;..\..\00-Dependencies\glew\include;..\..\00-Dependencies\zlib;..\..\00-Dependencies\lzma\include;..\..\00-Dependencies\jpegturbo\include;..\..\00-Dependencies\glfw\include;..\..\00-Dependencies\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <Optimization>Full</Optimization>
       <FunctionLevelLinking>true</FunctionLevelLinking>
@@ -109,10 +109,10 @@ copy /B /Y "F:\-1- Work Station-\Github\15-4thYearCPP\00-Dependencies\glfw\lib-v
     <ProjectReference>
     </ProjectReference>
     <PostBuildEvent>
-      <Command>copy /B /Y "F:\-1- Work Station-\Github\15-4thYearCPP\00-Dependencies\glew\bin\Release\x64\glew32.dll" "bin\Release"
-copy /B /Y "F:\-1- Work Station-\Github\15-4thYearCPP\00-Dependencies\assimp\bin\assimp-vc143-mtd.dll" "bin\Release"
-copy /B /Y "F:\-1- Work Station-\Github\15-4thYearCPP\00-Dependencies\lzma\lib\lzma.dll" "bin\Release"
-copy /B /Y "F:\-1- Work Station-\Github\15-4thYearCPP\00-Dependencies\glfw\lib-vc2022\glfw3.dll" "bin\Release"</Command>
+      <Command>copy /B /Y "H:\-1- Work Station-\Github\15-4thYearCPP\00-Dependencies\glew\bin\Release\x64\glew32.dll" "bin\Release"
+copy /B /Y "H:\-1- Work Station-\Github\15-4thYearCPP\00-Dependencies\assimp\bin\assimp-vc143-mtd.dll" "bin\Release"
+copy /B /Y "H:\-1- Work Station-\Github\15-4thYearCPP\00-Dependencies\lzma\lib\lzma.dll" "bin\Release"
+copy /B /Y "H:\-1- Work Station-\Github\15-4thYearCPP\00-Dependencies\glfw\lib-vc2022\glfw3.dll" "bin\Release"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -123,6 +123,12 @@ copy /B /Y "F:\-1- Work Station-\Github\15-4thYearCPP\00-Dependencies\glfw\lib-v
     <ClCompile Include="..\tp1\exercice4\src\gl_utils.cpp" />
     <ClCompile Include="..\tp1\exercice4\src\main.cpp" />
     <ClCompile Include="..\tp1\exercice4\src\scene.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\tp1\exercice4\shaders\fullscreen.vert" />
+    <Content Include="..\tp1\exercice4\shaders\fxaa.frag" />
+    <Content Include="..\tp1\exercice4\shaders\scene.frag" />
+    <Content Include="..\tp1\exercice4\shaders\scene.vert" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
